@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://c6y78ou5o0abc"]
+
+[node name="CreditsMenu" type="RichTextLabel"]
+offset_right = 800.0
+offset_bottom = 400.0
+size_flags_horizontal = 3
+bbcode_enabled = true
+text = "[center]
+[color=#C4A35A][font_size=32][b]DEVELOPMENT[/b][/font_size][/color]
+[color=#457B9D]═══════════════════════════════════════[/color]
+[color=#A8DADC][font_size=18]Design & 3D[/font_size][/color]
+[color=#F1FAEE][font_size=22][b]Mu'ammar Fadhil[/b] • [b]Haziqo Raffa[/b][/font_size][/color]
+[color=#F1FAEE][font_size=22][b]Wisnu Sabillu[/b] • [b]Muhammad Fadli[/b][/font_size][/color]
+[color=#A8DADC][font_size=18]Written By[/font_size][/color]
+[color=#F1FAEE][font_size=22][b]Wisnu Sabillu Rassha[/b][/font_size][/color]
+[color=#A8DADC][font_size=18]Concept Art[/font_size][/color]
+[color=#F1FAEE][font_size=22][b]Hendy Fathoni[/b] • [b]Roja Rizuqullah[/b][/font_size][/color]
+[color=#A8DADC][font_size=18]Programming[/font_size][/color]
+[color=#F1FAEE][font_size=22][b]Wisnu Sabillu[/b] • [b]Raffasya Farzan[/b][/font_size][/color]
+[color=#A8DADC][font_size=18]Music[/font_size][/color]
+[color=#F1FAEE][font_size=22][b]Ricky[/b] • [b]Raffasya[/b] • [b]Mu'ammar[/b][/font_size][/color]
+[color=#A8DADC][font_size=18]UI/UX[/font_size][/color]
+[color=#F1FAEE][font_size=22][b]Hendy[/b] • [b]Fadli[/b] • [b]Kahfiya[/b][/font_size][/color]
+[color=#C4A35A][font_size=32][b]ENGINE[/b][/font_size][/color]
+[color=#E63946][font_size=22][b]Godot Engine 4[/b][/font_size][/color]
+[/center]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 2

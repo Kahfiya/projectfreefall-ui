@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://c6y78ou5o0xy0"]
+
+[ext_resource type="Script" path="res://settings_menu.gd" id="1_script"]
+
+[node name="SettingsMenu" type="VBoxContainer"]
+offset_right = 800.0
+offset_bottom = 500.0
+theme_override_constants/separation = 15
+script = ExtResource("1_script")
+
+[node name="AudioHeader" type="Label" parent="."]
+layout_mode = 2
+
+[node name="MasterRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MasterRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Master Volume"
+
+[node name="Slider" type="HSlider" parent="MasterRow"]
+custom_minimum_size = Vector2(400, 30)
+layout_mode = 2
+
+[node name="ValueLabel" type="Label" parent="MasterRow"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MusicRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Music"
+
+[node name="Slider" type="HSlider" parent="MusicRow"]
+custom_minimum_size = Vector2(400, 30)
+layout_mode = 2
+
+[node name="ValueLabel" type="Label" parent="MusicRow"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+
+[node name="SFXRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SFXRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "SFX"
+
+[node name="Slider" type="HSlider" parent="SFXRow"]
+custom_minimum_size = Vector2(400, 30)
+layout_mode = 2
+
+[node name="ValueLabel" type="Label" parent="SFXRow"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="VideoHeader" type="Label" parent="."]
+layout_mode = 2
+
+[node name="ResolutionRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ResolutionRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Resolution"
+
+[node name="Option" type="OptionButton" parent="ResolutionRow"]
+custom_minimum_size = Vector2(400, 40)
+layout_mode = 2
+
+[node name="DisplayModeRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="DisplayModeRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "Display Mode"
+
+[node name="Option" type="OptionButton" parent="DisplayModeRow"]
+custom_minimum_size = Vector2(400, 40)
+layout_mode = 2
+
+[node name="VSyncRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VSyncRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+text = "V-Sync"
+
+[node name="Option" type="OptionButton" parent="VSyncRow"]
+custom_minimum_size = Vector2(400, 40)
+layout_mode = 2
