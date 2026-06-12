@@ -17,10 +17,10 @@ const EMAS_LOGO = Color("#C8943A")
 const HITAM_TOTAL = Color("#0A0A0A")
 
 # setingan tombol menu
-const JUDUL_TOMBOL = ["NEW GAME", "CONTINUE", "SETTINGS", "CREDITS"]
-const SIZE_BOX = Vector2(580, 118)
-const MIRING_BOX = 75.0
-const GAP_TOMBOL = 50.0
+const JUDUL_TOMBOL = ["NEW GAME", "CONTINUE", "SETTINGS", "CREDITS", "EXIT"]
+const SIZE_BOX = Vector2(500, 90)
+const MIRING_BOX = 55.0
+const GAP_TOMBOL = 20.0
 
 # koordinat polygon buat selector
 const TITIK_PAKU = [
@@ -67,11 +67,11 @@ var tw_pulse = null
 var tw_breath = null
 var tw_line = null
 
-# State buat tiap tombol
-var item_scales = [1.0, 1.0, 1.0, 1.0]
-var item_leans = [0.0, 0.0, 0.0, 0.0]
+# State buat tiap tombol (5 tombol)
+var item_scales = [1.0, 1.0, 1.0, 1.0, 1.0]
+var item_leans = [0.0, 0.0, 0.0, 0.0, 0.0]
 var item_positions = []
-var item_active = [false, false, false, false]
+var item_active = [false, false, false, false, false]
 
 var line_prog = 0.0
 var line_alpha = 0.55
@@ -89,11 +89,25 @@ var mouse_on_btn = false
 var trail_positions = []
 var trail_timers = []
 
-var text_prog = [0.0, 0.0, 0.0, 0.0]
-var text_active = [false, false, false, false]
+var text_prog = [0.0, 0.0, 0.0, 0.0, 0.0]
+var text_active = [false, false, false, false, false]
 
 var ab_dist = 0.0
 var ab_dir = Vector2(1.0, 0.0)
+
+# Daftar file audio SFX (Programmer tinggal mengganti path berkas suara di bawah ini)
+const SFX_LIST = {
+	"boot_rumble": "res://jumping_pad/pad_jump.wav",      # Suara gemuruh booting awal
+	"logo_lock": "res://jumping_pad/pad_jump.wav",        # Suara logo mengunci posisi
+	"impact_wood": "res://jumping_pad/pad_jump.wav",      # Suara benturan kayu
+	"impact_metal": "res://jumping_pad/pad_jump.wav",     # Suara benturan besi
+	"click_mechanical": "res://jumping_pad/pad_jump.wav",  # Suara klik mekanis
+	"paper_tear": "res://jumping_pad/pad_jump.wav",       # Suara sobekan kertas
+	"selector_awaken": "res://jumping_pad/pad_jump.wav",   # Suara bangkitnya selector
+	"charge_build": "res://jumping_pad/pad_jump.wav",      # Suara daya menumpuk (charge)
+	"heavy_slam": "res://jumping_pad/pad_jump.wav",        # Suara bantingan keras
+	"debris_scatter": "res://jumping_pad/pad_jump.wav"     # Suara serpihan kayu/besi berhamburan
+}
 
 # Nodes (di-bind langsung dari scene tree visual)
 @onready var sfx_player = $sfx_player
@@ -131,7 +145,7 @@ func _ready():
 	_populate_ui()
 	
 	get_viewport().size_changed.connect(_on_resize)
-	for i in 4:
+	for i in 5:
 		item_positions.append(_get_target_pos(i))
 		
 	_do_boot_anim()
@@ -140,7 +154,7 @@ func _ready():
 	cur_mouse_pos = get_global_mouse_position()
 
 func _populate_nodes_from_tree():
-	for i in 4:
+	for i in 5:
 		var btn = menu_box.get_node("Button_%d" % i)
 		item_nodes.append(btn)
 		label_nodes.append(btn.get_node("TextLabel"))
@@ -162,10 +176,8 @@ func _setup_materials():
 	logo_node.material.set_shader_parameter("speed_kilat", 1.25)
 
 func _populate_ui():
-	# muat audio stream
-	var sfx_stream = load("res://jumping_pad/pad_jump.wav") # pancingan suara jump
-	if sfx_stream:
-		sfx_player.stream = sfx_stream
+	# Keterangan: Pemuatan audio statis dihapus agar programmer bisa memasukkan berkas audio
+	# secara dinamis melalui konstanta SFX_LIST di atas. sfx_player diisi saat play_sfx dipanggil.
 	
 	# setup teks tombol awal
 	var btn_font = SystemFont.new()
@@ -176,27 +188,27 @@ func _populate_ui():
 	num_font.font_names = ["Arial Black", "Impact", "Arial"]
 	num_font.font_weight = 900
 
-	for i in 4:
+	for i in 5:
 		var lbl = label_nodes[i]
 		if is_instance_valid(lbl):
 			lbl.text = ""
 			lbl.add_theme_font_override("normal_font", btn_font)
-			lbl.add_theme_font_size_override("normal_font_size", int(60 * sf))
+			lbl.add_theme_font_size_override("normal_font_size", int(48 * sf))
 			lbl.add_theme_constant_override("outline_size", int(4 * sf))
 			lbl.add_theme_color_override("font_outline_color", Color(HITAM_TOTAL, 0.8))
 			lbl.size = Vector2(SIZE_BOX.x, SIZE_BOX.y) * sf
 			# Teks diposisikan agak ke kanan karena nomor ada di kirinya
-			lbl.position = Vector2(170 * sf, 22 * sf)
+			lbl.position = Vector2(140 * sf, 15 * sf)
 		
 		var num_lbl = num_nodes[i]
 		if is_instance_valid(num_lbl):
 			num_lbl.text = "0%d" % (i + 1)
 			num_lbl.add_theme_font_override("font", num_font)
-			num_lbl.add_theme_font_size_override("font_size", int(72 * sf))
+			num_lbl.add_theme_font_size_override("font_size", int(56 * sf))
 			num_lbl.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 			num_lbl.modulate = Color(1, 1, 1, 0.2) # Sedikit transparan saat idle
 			# Posisi angka di kiri layaknya bullet/prefix
-			num_lbl.position = Vector2(30 * sf, 12 * sf)
+			num_lbl.position = Vector2(30 * sf, 6 * sf)
 
 	# setup node selector awal
 	if is_instance_valid(main_sel):
@@ -358,7 +370,7 @@ func _draw():
 
 func _refresh_button_boards(_delta):
 	if item_nodes.is_empty(): return
-	for i in 4:
+	for i in 5:
 		if not item_active[i] and not is_booted: continue
 		var n = item_nodes[i]
 		if not is_instance_valid(n): continue
@@ -424,7 +436,7 @@ func _input(event):
 func _on_mouse_move(m_pos):
 	if not is_booted or locked: return
 	mouse_on_btn = false
-	for i in 4:
+	for i in 5:
 		if not is_instance_valid(item_nodes[i]): continue
 		if _get_btn_rect(i).has_point(m_pos):
 			mouse_on_btn = true
@@ -436,7 +448,7 @@ func _on_mouse_move(m_pos):
 
 func _on_mouse_click(m_pos):
 	if not is_booted or locked: return
-	for i in 4:
+	for i in 5:
 		if not is_instance_valid(item_nodes[i]): continue
 		if _get_btn_rect(i).has_point(m_pos):
 			cur_idx = i
@@ -452,7 +464,7 @@ func _get_btn_rect(i):
 func _skip_boot_anim():
 	skip_boot = true
 	if tw_boot and tw_boot.is_valid(): tw_boot.kill()
-	for i in 4:
+	for i in 5:
 		if is_instance_valid(item_nodes[i]):
 			item_nodes[i].position = _get_target_pos(i)
 			item_nodes[i].modulate.a = 1.0
@@ -462,7 +474,7 @@ func _skip_boot_anim():
 	v_layer.modulate.a = 0.65
 	n_layer.modulate.a = 0.12
 	logo_box.modulate.a = 1.0
-	logo_box.position.y = 40.0 * sf
+	logo_box.position.y = 10.0 * sf
 	line_prog = 1.0
 	_finalize_boot()
 
@@ -481,7 +493,7 @@ func _do_boot_anim():
 	main_sel.modulate.a = 0.0
 	ghost_sel.modulate.a = 0.0
 	logo_box.modulate.a = 0.0
-	logo_box.position.y = (40 - 30) * sf
+	logo_box.position.y = (10 - 30) * sf
 	v_layer.modulate.a = 0.0
 	n_layer.modulate.a = 0.0
 	line_prog = 0.0
@@ -498,7 +510,7 @@ func _do_boot_anim():
 	t_post.tween_property(n_layer, "modulate:a", 0.12, 0.4).set_delay(0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	tw_boot.tween_property(logo_box, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	tw_boot.tween_property(logo_box, "position:y", 40.0 * sf, 0.4).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tw_boot.tween_property(logo_box, "position:y", 10.0 * sf, 0.4).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	tw_boot.tween_callback(play_logo_lock)
 	tw_boot.tween_callback(_on_logo_lock)
 	tw_boot.tween_callback(_start_glitch_loop)
@@ -511,6 +523,8 @@ func _do_boot_anim():
 	tw_boot.tween_callback(func(): _spawn_item(2))
 	tw_boot.tween_interval(0.12)
 	tw_boot.tween_callback(func(): _spawn_item(3))
+	tw_boot.tween_interval(0.12)
+	tw_boot.tween_callback(func(): _spawn_item(4))
 	tw_boot.tween_interval(0.6)
 
 	tw_boot.tween_callback(_show_selector)
@@ -538,6 +552,7 @@ func _spawn_item(i):
 		1: play_impact_metal()
 		2: play_click_mech()
 		3: play_paper_tear()
+		4: play_click_mech()
 
 func _on_item_impact(i):
 	if not is_instance_valid(item_nodes[i]): return
@@ -607,13 +622,13 @@ func _finalize_boot():
 
 func _move_sel(dir):
 	idle_timer = 0.0
-	cur_idx = (cur_idx + dir + 4) % 4
+	cur_idx = (cur_idx + dir + 5) % 5
 	_change_sel_shape("knife")
 	_update_menu_visuals(false)
 	play_click_mech()
 
 func _update_menu_visuals(inst):
-	for i in 4:
+	for i in 5:
 		if not is_instance_valid(item_nodes[i]): continue
 		var n = item_nodes[i]
 		var num_lbl = num_nodes[i] if i < num_nodes.size() else null
@@ -700,19 +715,17 @@ func _tween_poly_pts(node, tgt, dur):
 	var t = create_tween()
 	for i in tgt.size():
 		var ii = i
-		t.parallel().tween_method(
-			func(v):
-				if is_instance_valid(node):
-					var pl = node.polygon
-					if ii < pl.size():
-						pl[ii] = v
-						node.polygon = pl
-						if node == main_sel:
-							var ot = node.get_node_or_null("Outline") as Line2D
-							if ot:
-								ot.points = pl,
-			src[i], tgt[i], dur
-		).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+		var update_pts = func(v):
+			if is_instance_valid(node):
+				var pl = node.polygon
+				if ii < pl.size():
+					pl[ii] = v
+					node.polygon = pl
+					if node == main_sel:
+						var ot = node.get_node_or_null("Outline") as Line2D
+						if ot:
+							ot.points = pl
+		t.parallel().tween_method(update_pts, src[i], tgt[i], dur).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 
 func _do_select_anim():
 	if not is_instance_valid(item_nodes[cur_idx]):
@@ -797,6 +810,9 @@ func _after_select_logic():
 		1: _show_sub_menu(1)
 		2: _show_sub_menu(2)
 		3: _show_sub_menu(3)
+		4: 
+			# Keluar game
+			get_tree().quit()
 
 func _start_wipe_out():
 	red_flash.color = MERAH_UTAMA
@@ -832,7 +848,7 @@ func _start_idle_loops():
 	tw_breath.tween_property(main_sel, "scale", Vector2(1.04, 1.04), 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw_breath.tween_property(main_sel, "scale", Vector2(1.0, 1.0), 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(1.25)
 
-	for i in 4:
+	for i in 5:
 		var n = num_nodes[i] if i < num_nodes.size() else null
 		if not is_instance_valid(n): continue
 		n.pivot_offset = n.size * 0.5
@@ -914,13 +930,20 @@ func play_debris_scatter(): play_sfx("debris_scatter", 1.0)
 func play_bgm():
 	if is_instance_valid(bgm_player) and bgm_player.stream: bgm_player.play()
 
-func play_sfx(_n, p):
-	if is_instance_valid(sfx_player) and sfx_player.stream:
-		sfx_player.pitch_scale = p * randf_range(0.95, 1.05)
-		sfx_player.play()
+func play_sfx(sfx_name: String, p: float):
+	if not is_instance_valid(sfx_player): return
+	
+	# Memuat suara secara dinamis dari tabel SFX_LIST sesuai nama efek yang dipanggil
+	if SFX_LIST.has(sfx_name):
+		var sfx_path = SFX_LIST[sfx_name]
+		var sfx_stream = load(sfx_path)
+		if sfx_stream:
+			sfx_player.stream = sfx_stream
+			sfx_player.pitch_scale = p * randf_range(0.95, 1.05)
+			sfx_player.play()
 
 func _run_typewriter(delta):
-	for i in 4:
+	for i in 5:
 		if not text_active[i]: continue
 		text_prog[i] += delta
 		var s = JUDUL_TOMBOL[i]
@@ -962,6 +985,7 @@ func _get_board_pts(ctr, sz, sk, i):
 	elif i == 1: ty_r -= 25; tx_ml -= 30
 	elif i == 2: tx_bl -= 35; tx_mr += 15
 	elif i == 3: tx_ml += 25; ty_l += 15; tx_br -= 20
+	elif i == 4: tx_mr -= 15; ty_r += 10; tx_ml += 25
 	return PackedVector2Array([
 		ctr + Vector2(-w - sk + 30, ty_l), ctr + Vector2( w - sk, ty_r),
 		ctr + Vector2( tx_mr, 0), ctr + Vector2( tx_br, h),
@@ -973,9 +997,9 @@ func _recalc_scaling():
 	sf = min(v.x / 1920.0, v.y / 1080.0)
 
 	if is_instance_valid(logo_box):
-		logo_box.position = Vector2(-110, -60) * sf
-		# Memperbesar logo agar membentang seluas border tombol
-		var logo_s = Vector2(1050, 590) * sf
+		logo_box.position = Vector2(10, 10) * sf
+		# Memperbesar ukuran logo agar terlihat megah namun tetap di dalam layar
+		var logo_s = Vector2(950, 530) * sf
 		logo_box.size = logo_s
 		var shadow = logo_box.get_node_or_null("LogoShadow") as Control
 		if shadow:
@@ -1017,7 +1041,7 @@ func _show_sub_menu(idx):
 
 	var vps = get_viewport().size
 	var m_blur = ShaderMaterial.new()
-	m_blur.shader = load("res://shaders/blur.gdshader")
+	m_blur.shader = load("res://shaders/menu_blur.gdshader")
 	m_blur.set_shader_parameter("kadar_blur", 5.0)
 	
 	var b_rect = ColorRect.new()

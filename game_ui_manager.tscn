@@ -1,0 +1,207 @@
+[gd_scene format=3 uid="uid://c6y78ou5o0def"]
+
+[ext_resource type="Script" path="res://game_ui_manager.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://settings_menu.tscn" id="2_settings"]
+
+[node name="GameplayUI" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="HUDPanel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HBox" type="HBoxContainer" parent="HUDPanel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 30.0
+offset_top = 20.0
+offset_right = -30.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_constants/separation = 40
+
+[node name="HPLabel" type="Label" parent="HUDPanel/HBox"]
+layout_mode = 2
+text = "HP:"
+
+[node name="HPBar" type="ProgressBar" parent="HUDPanel/HBox"]
+custom_minimum_size = Vector2(300, 20)
+layout_mode = 2
+size_flags_vertical = 4
+value = 100.0
+show_percentage = false
+
+[node name="ScoreLabel" type="Label" parent="HUDPanel/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SCORE: 0"
+horizontal_alignment = 1
+
+[node name="AmmoLabel" type="Label" parent="HUDPanel/HBox"]
+layout_mode = 2
+text = "AMMO: 30/90"
+horizontal_alignment = 2
+
+[node name="PausePanel" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Box" type="VBoxContainer" parent="PausePanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -300.0
+offset_right = 400.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Title" type="Label" parent="PausePanel/Box"]
+layout_mode = 2
+text = "GAME PAUSED"
+horizontal_alignment = 1
+
+[node name="SettingsMenu" parent="PausePanel/Box" instance=ExtResource("2_settings")]
+layout_mode = 2
+
+[node name="ResumeBtn" type="Button" parent="PausePanel/Box"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "RESUME GAME"
+
+[node name="QuitBtn" type="Button" parent="PausePanel/Box"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "QUIT TO MAIN MENU"
+
+[node name="GameOverPanel" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0, 0, 0.85)
+
+[node name="Box" type="VBoxContainer" parent="GameOverPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -200.0
+offset_right = 250.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 25
+alignment = 1
+
+[node name="Title" type="Label" parent="GameOverPanel/Box"]
+layout_mode = 2
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="ScoreTitle" type="Label" parent="GameOverPanel/Box"]
+layout_mode = 2
+text = "FINAL SCORE"
+horizontal_alignment = 1
+
+[node name="ScoreVal" type="Label" parent="GameOverPanel/Box"]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="RetryBtn" type="Button" parent="GameOverPanel/Box"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "RETRY"
+
+[node name="ExitBtn" type="Button" parent="GameOverPanel/Box"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "EXIT TO MENU"
+
+[node name="VictoryPanel" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.08, 0.04, 0.85)
+
+[node name="Box" type="VBoxContainer" parent="VictoryPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -200.0
+offset_right = 250.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Title" type="Label" parent="VictoryPanel/Box"]
+layout_mode = 2
+text = "VICTORY"
+horizontal_alignment = 1
+
+[node name="StarsVal" type="Label" parent="VictoryPanel/Box"]
+layout_mode = 2
+text = "★★★"
+horizontal_alignment = 1
+
+[node name="ScoreTitle" type="Label" parent="VictoryPanel/Box"]
+layout_mode = 2
+text = "FINAL SCORE"
+horizontal_alignment = 1
+
+[node name="ScoreVal" type="Label" parent="VictoryPanel/Box"]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+
+[node name="NextBtn" type="Button" parent="VictoryPanel/Box"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "NEXT LEVEL"
+
+[node name="ExitBtn" type="Button" parent="VictoryPanel/Box"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "EXIT TO MENU"

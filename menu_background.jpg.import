@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://36jhvkosqcd5"
-path="res://.godot/imported/Logo Game.png-bf946327edb7ca8b8d069b2b50848329.ctex"
+uid="uid://cq241kpb1rr4c"
+path="res://.godot/imported/menu_background.jpg-a62be6a16d36b88840b8af5ba5754840.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Logo Game.png"
-dest_files=["res://.godot/imported/Logo Game.png-bf946327edb7ca8b8d069b2b50848329.ctex"]
+source_file="res://menu_background.jpg"
+dest_files=["res://.godot/imported/menu_background.jpg-a62be6a16d36b88840b8af5ba5754840.ctex"]
 
 [params]
 

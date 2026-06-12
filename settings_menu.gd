@@ -1,6 +1,6 @@
 # settings_menu.gd
 # logika menu pengaturan (Audio & Video)
-# dipisah biar MainMenu.gd gak kepanjangan
+# dipisah biar main_menu.gd gak kepanjangan
 
 extends VBoxContainer
 
@@ -36,7 +36,7 @@ func _set_hover_state(is_hover):
 
 func _siapkan_gaya_ui():
 	var main = get_tree().current_scene
-	var sf = main.sf if is_instance_valid(main) else 1.0
+	var sf = main.sf if (is_instance_valid(main) and "sf" in main) else 1.0
 
 	# buat texture lingkaran untuk grabber slider secara dinamis
 	var grabber_tex = _buat_tek_lingkaran(int(8 * sf), EMAS_LOGO)
@@ -175,7 +175,8 @@ func _siapkan_video():
 	for r in RESOLUSI_OPSI:
 		res_option.add_item(r)
 	
-	var cur_sz = get_viewport().size
+	# Mendeteksi ukuran jendela fisik asli, bukan viewport internal
+	var cur_sz = DisplayServer.window_get_size()
 	var def_res_idx = 0
 	for i in RESOLUSI_OPSI.size():
 		var p = RESOLUSI_OPSI[i].split(" x ")
@@ -183,12 +184,21 @@ func _siapkan_video():
 			def_res_idx = i
 			break
 	res_option.selected = def_res_idx
+	
 	res_option.item_selected.connect(func(idx):
 		var p = RESOLUSI_OPSI[idx].split(" x ")
 		var w = int(p[0])
 		var h = int(p[1])
+		
+		# Jika sedang Fullscreen, pindahkan otomatis ke Windowed agar perubahan ukuran langsung terlihat
+		var cur_m = DisplayServer.window_get_mode()
+		if cur_m == DisplayServer.WINDOW_MODE_FULLSCREEN or cur_m == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			mode_option.selected = 0 # Update status dropdown ke "Windowed"
+			await get_tree().process_frame
+			
 		DisplayServer.window_set_size(Vector2i(w, h))
-		# tengahkan window
+		# Tengahkan jendela di monitor
 		var screen = DisplayServer.window_get_current_screen()
 		var s_rect = DisplayServer.screen_get_usable_rect(screen)
 		DisplayServer.window_set_position(s_rect.position + (s_rect.size - Vector2i(w, h)) / 2)
@@ -198,10 +208,22 @@ func _siapkan_video():
 	# 2. Mode Jendela
 	mode_option.add_item("Windowed")
 	mode_option.add_item("Fullscreen")
-	mode_option.selected = 1 if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else 0
+	var cur_mode = DisplayServer.window_get_mode()
+	mode_option.selected = 1 if (cur_mode == DisplayServer.WINDOW_MODE_FULLSCREEN or cur_mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN) else 0
+	
 	mode_option.item_selected.connect(func(idx):
 		if idx == 0:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			await get_tree().process_frame
+			# Atur ukuran dan posisi jendela setelah berganti ke mode windowed
+			var res_idx = res_option.selected
+			var p = RESOLUSI_OPSI[res_idx].split(" x ")
+			var w = int(p[0])
+			var h = int(p[1])
+			DisplayServer.window_set_size(Vector2i(w, h))
+			var screen = DisplayServer.window_get_current_screen()
+			var s_rect = DisplayServer.screen_get_usable_rect(screen)
+			DisplayServer.window_set_position(s_rect.position + (s_rect.size - Vector2i(w, h)) / 2)
 		else:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		_play_sfx()
